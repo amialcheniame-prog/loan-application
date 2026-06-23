@@ -1,0 +1,41 @@
+.button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  @media (max-width: 768px) {
+    width: 100%;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+    background: #007bff;
+    color: white;
+
+  @media (hover: hover) {
+    &:hover {
+      background: #0056b3;
+    }
+  } 
+  
+}
+
+.secondary {  
+  background: #6c757d;
+  color: white;
+  
+  @media (hover: hover) {
+    &:hover {
+      background: #545b62;
+    }
+  } 
+}
