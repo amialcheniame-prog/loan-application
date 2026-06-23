@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkwiam_loan_app=self.webpackChunkwiam_loan_app||[]).push([[527],{527(n,a,e){e.r(a),e.d(a,{Component:()=>i});var p=e(848),i=function(){return(0,p.jsx)("div",{children:"404"})}}}]);
