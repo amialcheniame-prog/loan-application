@@ -1,31 +1,43 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
+import { Resolver, useForm } from "react-hook-form";
+import { valibotResolver } from "@hookform/resolvers/valibot";
+import { object, string, InferOutput, minLength, pipe, regex } from "valibot";
+import { Button } from "../../shared/ui/button";
+import { useFormContext } from "../../shared/context/FormContext";
+import cls from "../styles/form.module.scss";
 import {
   formatPhoneNumber,
   validatePhoneNumber,
-  Button,
-  useFormContext,
-} from "../../shared";
-import cls from "../styles/form.module.scss";
+} from "../../shared/utils/phoneMask";
 
-const schema = yup.object({
-  phone: yup
-    .string()
-    .required("Телефон обязателен для заполнения")
-    .test(
-      "phone-format",
-      "Неверный формат телефона (0XXX XXX XXX)",
-      validatePhoneNumber
-    ),
-  firstName: yup.string().required("Имя обязательно для заполнения"),
-  lastName: yup.string().required("Фамилия обязательна для заполнения"),
-  gender: yup.string().required("Пол обязателен для заполнения"),
+const schema = object({
+  phone: pipe(
+    string("Телефон должен быть строкой"),
+    minLength(1, "Телефон обязателен для заполнения"),
+    regex(/^0\d{3}\s\d{3}\s\d{3}$/, "Неверный формат телефона (0XXX XXX XXX)")
+  ),
+  firstName: pipe(
+    string("Имя должно быть строкой"),
+    minLength(1, "Имя обязательно для заполнения")
+  ),
+  lastName: pipe(
+    string("Фамилия должна быть строкой"),
+    minLength(1, "Фамилия обязательна для заполнения")
+  ),
+  gender: pipe(
+    string("Пол должен быть строкой"),
+    minLength(1, "Пол обязателен для заполнения")
+  ),
 });
 
-type FormData = yup.InferType<typeof schema>;
+type FormData = InferOutput<typeof schema>;
+
+const resolver = valibotResolver(schema) as unknown as Resolver<
+  FormData,
+  any,
+  FormData
+>;
 
 const PersonalDataForm: React.FC = () => {
   const navigate = useNavigate();
@@ -37,8 +49,8 @@ const PersonalDataForm: React.FC = () => {
     handleSubmit,
     formState: { errors },
     setValue,
-  } = useForm<FormData>({
-    resolver: yupResolver(schema),
+  } = useForm<FormData, unknown, FormData>({
+    resolver,
     defaultValues: state.data.personalData,
   });
 
@@ -51,7 +63,7 @@ const PersonalDataForm: React.FC = () => {
   const onSubmit = (data: FormData) => {
     dispatch({ type: "UPDATE_PERSONAL_DATA", payload: data });
     dispatch({ type: "SET_STEP", payload: 2 });
-    navigate("/address-work");
+    navigate("/loan-application/address-work");
   };
 
   return (

@@ -1,17 +1,31 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { Button, useCategories, useFormContext } from "../../shared";
+import { Resolver, useForm } from "react-hook-form";
+import { valibotResolver } from "@hookform/resolvers/valibot";
+import { object, string, InferOutput, minLength, pipe } from "valibot";
+import { Button } from "../../shared/ui/button";
+import { useCategories } from "../../shared/hooks/useCategories";
+import { useFormContext } from "../../shared/context/FormContext";
 import cls from "../styles/form.module.scss";
 
-const schema = yup.object({
-  workplace: yup.string().required("Место работы обязательно для заполнения"),
-  address: yup.string().required("Адрес проживания обязателен для заполнения"),
+const schema = object({
+  workplace: pipe(
+    string("Место работы должно быть строкой"),
+    minLength(1, "Место работы обязательно для заполнения")
+  ),
+  address: pipe(
+    string("Адрес проживания должен быть строкой"),
+    minLength(1, "Адрес проживания обязателен для заполнения")
+  ),
 });
 
-type FormData = yup.InferType<typeof schema>;
+type FormData = InferOutput<typeof schema>;
+
+const resolver = valibotResolver(schema) as unknown as Resolver<
+  FormData,
+  any,
+  FormData
+>;
 
 const AddressWorkForm: React.FC = () => {
   const navigate = useNavigate();
@@ -22,20 +36,20 @@ const AddressWorkForm: React.FC = () => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>({
-    resolver: yupResolver(schema),
+  } = useForm<FormData, unknown, FormData>({
+    resolver,
     defaultValues: state.data.addressWork,
   });
 
   const onSubmit = (data: FormData) => {
     dispatch({ type: "UPDATE_ADDRESS_WORK", payload: data });
     dispatch({ type: "SET_STEP", payload: 3 });
-    navigate("/loan-parameters");
+    navigate("/loan-application/loan-parameters");
   };
 
   const handleBack = () => {
     dispatch({ type: "SET_STEP", payload: 1 });
-    navigate("/");
+    navigate("/loan-application");
   };
 
   return (

@@ -1,17 +1,43 @@
-import React, { useState } from "react";
+import React, { lazy, Suspense, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-import { Button, Modal, apiService, useFormContext } from "../../shared";
+import { Resolver, useForm } from "react-hook-form";
+import { valibotResolver } from "@hookform/resolvers/valibot";
+import {
+  object,
+  number,
+  InferOutput,
+  nonOptional,
+  maxValue,
+  minValue,
+  pipe,
+} from "valibot";
+import { Button } from "../../shared/ui/button";
+import { useFormContext } from "../../shared/context/FormContext";
 import cls from "../styles/form.module.scss";
+import { submitApplication } from "../../shared/api/index";
 
-const schema = yup.object({
-  amount: yup.number().min(200).max(1000).required("Сумма займа обязательна"),
-  term: yup.number().min(10).max(30).required("Срок займа обязателен"),
+const Modal = lazy(() => import("../../shared/ui/modal"));
+
+const schema = object({
+  amount: pipe(
+    nonOptional(number(), "Сумма займа обязательна"),
+    minValue(200, "Сумма займа должна быть не меньше 200"),
+    maxValue(1000, "Сумма займа должна быть не больше 1000")
+  ),
+  term: pipe(
+    nonOptional(number(), "Срок займа обязателен"),
+    minValue(10, "Срок займа должен быть не меньше 10"),
+    maxValue(30, "Срок займа должен быть не больше 30")
+  ),
 });
 
-type FormData = yup.InferType<typeof schema>;
+type FormData = InferOutput<typeof schema>;
+
+const resolver = valibotResolver(schema) as unknown as Resolver<
+  FormData,
+  any,
+  FormData
+>;
 
 const LoanParametersForm: React.FC = () => {
   const navigate = useNavigate();
@@ -26,8 +52,8 @@ const LoanParametersForm: React.FC = () => {
     formState: { errors },
     watch,
     reset,
-  } = useForm<FormData>({
-    resolver: yupResolver(schema),
+  } = useForm<FormData, unknown, FormData>({
+    resolver,
     defaultValues: state.data.loanParameters,
   });
 
@@ -41,7 +67,7 @@ const LoanParametersForm: React.FC = () => {
 
     try {
       const fullName = `${state.data.personalData.firstName} ${state.data.personalData.lastName}`;
-      const response = await apiService.submitApplication({ title: fullName });
+      const response = await submitApplication({ title: fullName });
 
       if (response.success) {
         setIsModalOpen(true);
@@ -60,14 +86,14 @@ const LoanParametersForm: React.FC = () => {
 
   const handleBack = () => {
     dispatch({ type: "SET_STEP", payload: 2 });
-    navigate("/address-work");
+    navigate("/loan-application/address-work");
   };
 
   const handleModalClose = () => {
     setIsModalOpen(false);
     reset();
     dispatch({ type: "RESET_FORM" });
-    navigate("/");
+    navigate("/loan-application");
   };
 
   return (
@@ -83,7 +109,7 @@ const LoanParametersForm: React.FC = () => {
               min="200"
               max="1000"
               step="100"
-              {...register("amount")}
+              {...register("amount", { valueAsNumber: true })}
               className={errors.amount ? cls.error : ""}
             />
             {errors.amount && (
@@ -99,7 +125,7 @@ const LoanParametersForm: React.FC = () => {
               min="10"
               max="30"
               step="1"
-              {...register("term")}
+              {...register("term", { valueAsNumber: true })}
               className={errors.term ? cls.error : ""}
             />
             {errors.term && (
@@ -123,19 +149,20 @@ const LoanParametersForm: React.FC = () => {
           </div>
         </form>
       </section>
-
-      <Modal
-        isOpen={isModalOpen}
-        onClose={handleModalClose}
-        title="Поздравляем!"
-      >
-        <p>
-          Поздравляем, {state.data.personalData.lastName}{" "}
-          {state.data.personalData.firstName}. Вам одобрена $
-          {state.data.loanParameters.amount} на {state.data.loanParameters.term}{" "}
-          дней.
-        </p>
-      </Modal>
+      <Suspense fallback={<div>Loading...</div>}>
+        <Modal
+          isOpen={isModalOpen}
+          onClose={handleModalClose}
+          title="Поздравляем!"
+        >
+          <p>
+            Поздравляем, {state.data.personalData.lastName}{" "}
+            {state.data.personalData.firstName}. Вам одобрена $
+            {state.data.loanParameters.amount} на{" "}
+            {state.data.loanParameters.term} дней.
+          </p>
+        </Modal>
+      </Suspense>
     </>
   );
 };

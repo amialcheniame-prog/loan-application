@@ -9,14 +9,18 @@ export const router = createBrowserRouter(
       children: [
         {
           path: "/",
+          lazy: () => import("../features/home"),
+        },
+        {
+          path: "/loan-application",
           lazy: () => import("../features/personal"),
         },
         {
-          path: "/address-work",
+          path: "/loan-application/address-work",
           lazy: () => import("../features/address-work"),
         },
         {
-          path: "/loan-parameters",
+          path: "/loan-application/loan-parameters",
           lazy: () => import("../features/loan"),
         },
         {
@@ -27,6 +31,6 @@ export const router = createBrowserRouter(
     },
   ],
   {
-    basename: "/loan-application",
+    basename: "/",
   }
 );

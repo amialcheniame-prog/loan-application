@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { apiService, Category } from "../api";
+import { getCategories, type Category } from "../api/index";
 
 export const useCategories = () => {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -11,7 +11,7 @@ export const useCategories = () => {
       try {
         setLoading(true);
         setError(null);
-        const data = await apiService.getCategories();
+        const data = await getCategories();
         setCategories(data);
       } catch (err) {
         setError("Не удалось загрузить категории");

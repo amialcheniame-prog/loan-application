@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тестирование phoneMask</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; padding: 20px; background: #f5f5f5; }
+    .container { max-width: 800px; margin: 0 auto; }
+    h1 { margin-bottom: 20px; color: #333; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .card h2 { margin-bottom: 15px; font-size: 18px; color: #555; }
+    label { display: block; margin-bottom: 5px; font-weight: 500; color: #666; }
+    input { width: 100%; padding: 10px 12px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; margin-bottom: 15px; }
+    input:focus { outline: none; border-color: #4a90d9; box-shadow: 0 0 0 2px rgba(74,144,217,0.2); }
+    .result { padding: 12px; background: #f8f9fa; border-radius: 6px; font-family: monospace; font-size: 18px; word-break: break-all; }
+    .result.valid { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .result.invalid { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    .tests { list-style: none; }
+    .tests li { padding: 10px; margin-bottom: 8px; border-radius: 6px; cursor: pointer; transition: background 0.2s; display: flex; justify-content: space-between; align-items: center; }
+    .tests li:hover { background: #e9ecef; }
+    .tests li .input { font-family: monospace; color: #495057; }
+    .tests li .arrow { color: #999; margin: 0 10px; }
+    .tests li .expected { font-family: monospace; color: #28a745; }
+    .tests li .status { padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; }
+    .tests li .status.pass { background: #d4edda; color: #155724; }
+    .tests li .status.fail { background: #f8d7da; color: #721c24; }
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: background 0.2s; }
+    .btn-primary { background: #4a90d9; color: #fff; }
+    .btn-primary:hover { background: #357abd; }
+    .btn-success { background: #28a745; color: #fff; }
+    .btn-success:hover { background: #218838; }
+    .actions { display: flex; gap: 10px; margin-top: 15px; }
+    .summary { display: flex; gap: 20px; margin-top: 15px; font-size: 14px; }
+    .summary span { padding: 4px 10px; border-radius: 4px; }
+    .summary .passed { background: #d4edda; color: #155724; }
+    .summary .failed { background: #f8d7da; color: #721c24; }
+    .summary .total { background: #e2e3e5; color: #383d41; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Тестирование phoneMask</h1>
+
+    <div class="card">
+      <h2>formatPhoneNumber</h2>
+      <label for="formatInput">Введите значение:</label>
+      <input type="text" id="formatInput" placeholder="0123456789" value="">
+      <label>Результат:</label>
+      <div class="result" id="formatResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>validatePhoneNumber</h2>
+      <label for="validateInput">Введите телефон:</label>
+      <input type="text" id="validateInput" placeholder="0123456789" value="">
+      <label>Валидация:</label>
+      <div class="result" id="validateResult"></div>
+    </div>
+
+    <div class="card">
+      <h2>Набор тестов</h2>
+      <ul class="tests" id="testList"></ul>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="runAllTests()">Запустить все тесты</button>
+        <button class="btn btn-success" onclick="clearResults()">Очистить результаты</button>
+      </div>
+      <div class="summary" id="testSummary"></div>
+    </div>
+  </div>
+
+  <script>
+    // Реализация функций (копия из phoneMask.ts)
+    function formatPhoneNumber(value) {
+      const digits = value.replace(/\D/g, '');
+      if (digits.length === 0) return '';
+      if (digits.length <= 1) return digits;
+      if (digits.length <= 4) return `${digits.slice(0, 1)}${digits.slice(1)}`;
+      if (digits.length <= 7) return `${digits.slice(0, 1)}${digits.slice(1, 4)} ${digits.slice(4)}`;
+      return `${digits.slice(0, 1)}${digits.slice(1, 4)} ${digits.slice(4, 7)} ${digits.slice(7, 10)}`;
+    }
+
+    function validatePhoneNumber(phone) {
+      const digits = phone.replace(/\D/g, '');
+      return digits.length === 10 && digits.startsWith('0');
+    }
+
+    // Тесты
+    const tests = [
+      { name: 'Пустой ввод', fn: 'format', input: '', expected: '' },
+      { name: 'Только цифры', fn: 'format', input: '1234567890', expected: '1234 567 890' },
+      { name: 'С буквами', fn: 'format', input: 'abc123def456', expected: '1234 56' },
+      { name: 'С пробелами', fn: 'format', input: '012 345 6789', expected: '0123 456 789' },
+      { name: 'С тире', fn: 'format', input: '012-345-6789', expected: '0123 456 789' },
+      { name: 'С скобками', fn: 'format', input: '(012)345-6789', expected: '0123 456 789' },
+      { name: 'С плюсом', fn: 'format', input: '+0123456789', expected: '0123 456 789' },
+      { name: '4 цифры', fn: 'format', input: '0123', expected: '0123' },
+      { name: '7 цифр', fn: 'format', input: '0123456', expected: '0123 456' },
+      { name: 'Больше 10 цифр', fn: 'format', input: '0123456789012', expected: '0123 456 789' },
+      { name: 'Валидный номер', fn: 'validate', input: '0123456789', expected: true },
+      { name: 'Валидный с пробелами', fn: 'validate', input: '0123 456 789', expected: true },
+      { name: 'Не начинается с 0', fn: 'validate', input: '1234567890', expected: false },
+      { name: 'Мало цифр', fn: 'validate', input: '012345678', expected: false },
+      { name: 'Много цифр', fn: 'validate', input: '01234567890', expected: false },
+      { name: 'Пустая строка', fn: 'validate', input: '', expected: false },
+    ];
+
+    // Рендер тестов
+    function renderTests() {
+      const list = document.getElementById('testList');
+      list.innerHTML = tests.map((t, i) => `
+        <li onclick="runSingleTest(${i})">
+          <span class="input">${t.input || '(пусто)'}</span>
+          <span class="arrow">→</span>
+          <span class="expected">${t.expected}</span>
+          <span class="status" id="status-${i}"></span>
+        </li>
+      `).join('');
+    }
+
+    // Запуск одного теста
+    function runSingleTest(index) {
+      const test = tests[index];
+      const result = test.fn === 'format'
+        ? formatPhoneNumber(test.input)
+        : validatePhoneNumber(test.input);
+      const passed = result === test.expected;
+      const status = document.getElementById(`status-${index}`);
+      status.textContent = passed ? 'PASS' : 'FAIL';
+      status.className = `status ${passed ? 'pass' : 'fail'}`;
+      return passed;
+    }
+
+    // Запуск всех тестов
+    function runAllTests() {
+      let passed = 0;
+      let failed = 0;
+      tests.forEach((_, i) => {
+        if (runSingleTest(i)) passed++;
+        else failed++;
+      });
+      document.getElementById('testSummary').innerHTML = `
+        <span class="passed">Пройдено: ${passed}</span>
+        <span class="failed">Провалено: ${failed}</span>
+        <span class="total">Всего: ${tests.length}</span>
+      `;
+    }
+
+    // Очистка результатов
+    function clearResults() {
+      document.querySelectorAll('.status').forEach(el => {
+        el.textContent = '';
+        el.className = 'status';
+      });
+      document.getElementById('testSummary').innerHTML = '';
+    }
+
+    // Интерактивное тестирование
+    document.getElementById('formatInput').addEventListener('input', (e) => {
+      const result = formatPhoneNumber(e.target.value);
+      const el = document.getElementById('formatResult');
+      el.textContent = result || '(пусто)';
+    });
+
+    document.getElementById('validateInput').addEventListener('input', (e) => {
+      const result = validatePhoneNumber(e.target.value);
+      const el = document.getElementById('validateResult');
+      el.textContent = result ? '✓ Валидно' : '✗ Невалидно';
+      el.className = `result ${result ? 'valid' : 'invalid'}`;
+    });
+
+    // Инициализация
+    renderTests();
+  </script>
+</body>
+</html>

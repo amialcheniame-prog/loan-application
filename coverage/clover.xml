@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1782896049508" clover="3.2.0">
+  <project timestamp="1782896049509" name="All files">
+    <metrics statements="10" coveredstatements="10" conditionals="10" coveredconditionals="10" methods="2" coveredmethods="2" elements="22" coveredelements="22" complexity="0" loc="10" ncloc="10" packages="1" files="1" classes="1"/>
+    <file name="phoneMask.ts" path="D:\Мои проекты\loan-application-new\src\shared\utils\phoneMask.ts">
+      <metrics statements="10" coveredstatements="10" conditionals="10" coveredconditionals="10" methods="2" coveredmethods="2"/>
+      <line num="1" count="1" type="stmt"/>
+      <line num="3" count="10" type="stmt"/>
+      <line num="6" count="10" type="cond" truecount="2" falsecount="0"/>
+      <line num="7" count="9" type="cond" truecount="2" falsecount="0"/>
+      <line num="8" count="8" type="cond" truecount="2" falsecount="0"/>
+      <line num="9" count="7" type="cond" truecount="2" falsecount="0"/>
+      <line num="10" count="5" type="stmt"/>
+      <line num="13" count="1" type="stmt"/>
+      <line num="14" count="8" type="stmt"/>
+      <line num="15" count="8" type="cond" truecount="2" falsecount="0"/>
+    </file>
+  </project>
+</coverage>
